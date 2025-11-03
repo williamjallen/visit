@@ -246,30 +246,46 @@ function(get_all_targets)
 
     # used for determining if a target belongs to the given namespace
     string(LENGTH ${gat_NAMESPACE} size)
-
     foreach(t ${gat_ITEMS})
+        if(NOT TARGET ${t})
+            continue()
+        endif()
+
         string(SUBSTRING ${t} 0 ${size} starts_with_namespace)
         if(starts_with_namespace STREQUAL ${gat_NAMESPACE})
             visit_tp_append_list(NAME ${gat_KIT}_list ITEMS ${t})
         endif()
-        if(TARGET ${t})
-            get_target_property(ill ${t} INTERFACE_LINK_LIBRARIES)
-            if(ill)
-                foreach(lib ${ill})
-                    get_all_targets(KIT ${gat_KIT}
-                                    NAMESPACE ${gat_NAMESPACE}
-                                    ITEMS ${lib})
-                endforeach()
-            endif()
+        get_target_property(ill ${t} INTERFACE_LINK_LIBRARIES)
+        if(ill)
+            foreach(lib ${ill})
+                get_all_targets(KIT ${gat_KIT}
+                                NAMESPACE ${gat_NAMESPACE}
+                                ITEMS ${lib})
+            endforeach()
         endif()
     endforeach()
 endfunction()
 
-# targetList: initial set of library targets to be written
-# the
 
 function(create_lib_setup_cmake)
-    cmake_parse_arguments(clsc "SIMPLE_INCLUDE" "KIT;NAMESPACE;INCBASE" "ITEMS" ${ARGN})
+    # this is the main function that should be called from one of VisIt's
+    # 'Find' modules. Used for complex Third party libraries for which
+    # 'blt_import_library' cannot be used with the EXPORTABLE flag on.
+    #
+    # required arguments:
+    #   KIT               Name of the ThirdParty library
+    #                         (will be used for the filename).
+    #   NAMESPACE         Namespace used by KIT.
+    #   ITEMS             Initial list of targets to be written.
+    #   INCBASE           Base of include directory
+    #
+    # optional arguments:
+    #   SIMPLE_INCLUDE    If true, don't get includes from targets.
+    #   SKIP_HEADEAR      Don't write the header. Useful for multi-namespace
+    #                     libraries that need to call this function twice
+    #                     (like Qt).
+    #
+    cmake_parse_arguments(clsc "SIMPLE_INCLUDE;SKIP_HEADER" "KIT;NAMESPACE;INCBASE" "ITEMS" ${ARGN})
     if(NOT DEFINED clsc_KIT)
         message(FATAL_ERROR "create_lib_setup_make missing KIT arg")
     endif()
@@ -294,8 +310,10 @@ function(create_lib_setup_cmake)
     list(REMOVE_DUPLICATES ${clsc_KIT}_list)
 
     set(fname ${VISIT_BINARY_DIR}/Setup${clsc_KIT}.cmake)
-    file(WRITE ${fname} "")
-    write_standard_header(${fname} ${clsc_KIT})
+    if(NOT ${clsc_SKIP_HEADER})
+        file(WRITE ${fname} "")
+        write_standard_header(${fname} ${clsc_KIT})
+    endif()
 
     set(prefix ${clsc_KIT}_PREFIX)
     string(TOLOWER ${clsc_KIT} kitlower)
