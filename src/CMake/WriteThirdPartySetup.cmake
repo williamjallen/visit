@@ -136,7 +136,8 @@ function(write_lib_location fname targetName prefix)
 
 endfunction()
 
-function(write_target_props fname targetName namespace incBase prefix useSimpleInclude)
+function(write_target_props fname targetName namespace incBase prefix useSimpleInclude hasNestedIncludes)
+
      has_props_we_care_about(${targetName}_hasProps ${targetName})
      if(NOT ${${targetName}_hasProps})
          return()
@@ -146,21 +147,36 @@ function(write_target_props fname targetName namespace incBase prefix useSimpleI
 
      is_prop_set(incSet INTERFACE_INCLUDE_DIRECTORIES ${targetName})
      if(${incSet})
+         string(LENGTH ${incBase} incBaseSize)
+
          file(APPEND ${fname} "    INTERFACE_INCLUDE_DIRECTORIES \"")
          if(${useSimpleInclude})
              file(APPEND ${fname} "\${${prefix}}/include/${incBase}")
          else()
              get_target_property(iid ${targetName} INTERFACE_INCLUDE_DIRECTORIES)
              set(allIncs)
+
              foreach(inc ${iid})
-                 cmake_path(GET inc FILENAME incname)
-                 if(incname)
-                     if(${incname} STREQUAL "include")
-                         list(APPEND allIncs "\${${prefix}}/include/${incBase}")
-                     elseif(${incname} STREQUAL ${incBase})
-                         list(APPEND allIncs "\${${prefix}}/include/${incBase}")
-                     else()
-                         list(APPEND allIncs "\${${prefix}}/include/${incBase}/${incname}")
+                 if(hasNestedIncludes)
+                     string(FIND ${inc} ${incBase} pos)
+                     if(NOT pos EQUAL -1)
+                         math(EXPR pos "${pos} + ${incBaseSize}")
+                         string(SUBSTRING ${inc} ${pos} -1 incTrunc)
+                         if(NOT incTrun STREQUAL "" )
+                             list(APPEND allIncs "\${${prefix}}/include/${incBase}${incTrunc}")
+                
+                         endif()
+                     endif()
+                 else()
+                     cmake_path(GET inc FILENAME incname)
+                     if(incname)
+                         if(${incname} STREQUAL "include")
+                             list(APPEND allIncs "\${${prefix}}/include/${incBase}")
+                         elseif(${incname} STREQUAL ${incBase})
+                             list(APPEND allIncs "\${${prefix}}/include/${incBase}")
+                         else()
+                             list(APPEND allIncs "\${${prefix}}/include/${incBase}/${incname}")
+                         endif()
                      endif()
                  endif()
              endforeach()
@@ -189,7 +205,7 @@ function(write_target_props fname targetName namespace incBase prefix useSimpleI
 endfunction()
 
 
-function(write_library_entry fname targetName namespace kitlower prefix useSimpleInclude)
+function(write_library_entry fname targetName namespace incBase prefix useSimpleInclude hasNestedIncludes)
 
     get_target_property(ttype ${targetName} TYPE)
 
@@ -203,8 +219,8 @@ function(write_library_entry fname targetName namespace kitlower prefix useSimpl
         file(APPEND ${fname} "add_executable(${targetName} IMPORTED)\n")
     endif()
 
-    write_target_props(${fname} ${targetName} ${namespace}
-                   ${kitlower} ${prefix} ${useSimpleInclude})
+    write_target_props(${fname} ${targetName} ${namespace} ${incBase}
+                       ${prefix} ${useSimpleInclude} ${hasNestedIncludes})
 endfunction()
 
 # assumes initial WRITE has already occurred
@@ -281,11 +297,12 @@ function(create_lib_setup_cmake)
     #
     # optional arguments:
     #   SIMPLE_INCLUDE    If true, don't get includes from targets.
+    #   NESTED_INCLUDES   If true, targets may have deeply nested includes.
     #   SKIP_HEADEAR      Don't write the header. Useful for multi-namespace
     #                     libraries that need to call this function twice
     #                     (like Qt).
     #
-    cmake_parse_arguments(clsc "SIMPLE_INCLUDE;SKIP_HEADER" "KIT;NAMESPACE;INCBASE" "ITEMS" ${ARGN})
+    cmake_parse_arguments(clsc "SIMPLE_INCLUDE;NESTED_INCLUDES;SKIP_HEADER" "KIT;NAMESPACE;INCBASE" "ITEMS" ${ARGN})
     if(NOT DEFINED clsc_KIT)
         message(FATAL_ERROR "create_lib_setup_make missing KIT arg")
     endif()
@@ -316,9 +333,8 @@ function(create_lib_setup_cmake)
     endif()
 
     set(prefix ${clsc_KIT}_PREFIX)
-    string(TOLOWER ${clsc_KIT} kitlower)
     foreach(onetarget ${${clsc_KIT}_list})
-        write_library_entry(${fname} ${onetarget} ${clsc_NAMESPACE} ${clsc_INCBASE} ${prefix} ${clsc_SIMPLE_INCLUDE})
+        write_library_entry(${fname} ${onetarget} ${clsc_NAMESPACE} ${clsc_INCBASE} ${prefix} ${clsc_SIMPLE_INCLUDE} ${clsc_NESTED_INCLUDES})
     endforeach()
 
     install(FILES ${fname}
@@ -328,6 +344,5 @@ function(create_lib_setup_cmake)
     unset(${clsc_KIT}_list CACHE)
     unset(fname)
     unset(prefix)
-    unset(kitlower)
 endfunction()
 
