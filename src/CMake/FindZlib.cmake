@@ -53,9 +53,6 @@ if(ZLIB_DIR)
         _zlib_LIBRARY)
 
     if(ZLIB_FOUND)
-        ## VTK needs this set to find our zlib instead of system
-        #set(ZLIB_LIBRARY ${_zlib_LIBRARY})
-        ###
 
 
         blt_import_library(
@@ -65,7 +62,9 @@ if(ZLIB_DIR)
             LIBRARIES   $<BUILD_INTERFACE:${_zlib_LIBRARY}>
             EXPORTABLE  ON)
 
-        # for now, satisfy vtk interface this way
+        ## VTK needs this set to find our zlib instead of system
+        set(ZLIB_LIBRARY ${_zlib_LIBRARY})
+        ## and to satisfy the VTK interface
         add_library(ZLIB::ZLIB ALIAS zlib)
 
         # need just the library name for  INSTALL_INTERFACE

@@ -457,6 +457,8 @@ XMLEditConditional::elinklibsChanged()
     int index = conditionList->currentRow();
     if (index == -1)
         return;
+    Conditional *c = xmldoc->attribute->codeFile->conditions[index];
+    c->keyVals["ELinkLibraries:"] = elinklibs->text();
 }
 
 // ****************************************************************************

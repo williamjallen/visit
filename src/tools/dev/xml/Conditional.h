@@ -57,7 +57,6 @@ class Conditional
 
     inline static const char *keys[] =
         {"Definitions:", \
-         "Includes:", \
          "CXXFlags:", \
          "VLinkLibraries:", \
          "MLinkLibraries:", \
@@ -66,7 +65,7 @@ class Conditional
     bool ParseCondition(QString &buff)
     {
         bool success = false;
-        for (size_t i = 0; i < sizeof(keys) && !success; ++i)
+        for (size_t i = 0; i < 5 && !success; ++i)
         {
             QString key(keys[i]);
             if (buff.left(key.size()) == key)

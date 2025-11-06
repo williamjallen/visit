@@ -98,7 +98,17 @@ function(write_lib_location fname targetName prefix)
         if(${ttype} STREQUAL "EXECUTABLE")
             write_lib_location_type(${fname} IMPORTED_LOCATION ${targetName} ${prefix} "bin")
             write_lib_location_type(${fname} IMPORTED_LOCATION_RELEASE ${targetName} ${prefix} "bin")
+        elseif(${ttype} STREQUAL "SHARED_LIBRARY")
+            write_lib_location_type(${fname} IMPORTED_LOCATION ${targetName} ${prefix} "lib")
+            write_lib_location_type(${fname} IMPORTED_LOCATION_RELEASE ${targetName} ${prefix} "lib")
+        elseif(${ttype} STREQUAL "STATIC_LIBRARY")
+            write_lib_location_type(${fname} IMPORTED_LOCATION ${targetName} ${prefix} "archives")
+            write_lib_location_type(${fname} IMPORTED_LOCATION_RELEASE ${targetName} ${prefix} "archives")
         endif()
+    else()
+        # install locations for mac are same as linux for visit tp, but
+        # I don't know about the 'IMPORTED_ZZZ', need someone with a Mac
+        # to provide samples from VTKm, Qt, VTK, anari
     endif()
 endfunction() 
 

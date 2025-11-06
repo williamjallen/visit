@@ -139,7 +139,8 @@ if(Python3_FOUND)
     create_lib_setup_cmake(KIT "PYTHON"
                            NAMESPACE "Python3::"
                            INCBASE "python"
-                           ITEMS Python3::Python Python3::Interpreter)
+                           ITEMS Python3::Python Python3::Interpreter
+                           SIMPLE_INCLUDE true)
 
     set(fname ${VISIT_BINARY_DIR}/SetupPYTHON.cmake)
     file(APPEND ${fname} "\nset(PYTHON_LIBRARY Python3::Python)\n")
@@ -353,7 +354,8 @@ if(PYTHONLIBS_FOUND AND NOT VISIT_PYTHON_SKIP_INSTALL)
     if((NOT ${PYTHON_DIR} STREQUAL "/usr"))
         # Install the python executable
         set(PYX ${Python3_VERSION_MAJOR})
-        set(PYX_X ${PYTHON__COMPAT_VERSION})
+        set(PYX_X ${PYTHON_COMPAT_VERSION})
+
         THIRD_PARTY_INSTALL_EXECUTABLE(${PYTHON_DIR}/bin/python ${PYTHON_DIR}/bin/python${PYX} ${PYTHON_DIR}/bin/python${PYX_X})
         # note: these can be symlinks to python3.Zm-config
         THIRD_PARTY_INSTALL_EXECUTABLE(${PYTHON_DIR}/bin/python${PYX}-config ${PYTHON_DIR}/bin/python${PYX_X}-config)
