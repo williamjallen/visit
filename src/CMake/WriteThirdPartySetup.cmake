@@ -56,14 +56,14 @@ macro(has_props_we_care_about has_props targetName)
     list(APPEND props INTERFACE_COMPILE_DEFINITIONS)
     list(APPEND props IMPORTED_SONAME)
     list(APPEND props IMPORTED_SONAME_RELEASE)
-    foreach(item ${props}) 
+    foreach(item ${props})
         is_prop_set(hasit ${item} ${targetName})
         if(${hasit})
             break()
         endif()
     endforeach()
     set(${has_props} ${hasit})
-endmacro() 
+endmacro()
 
 function(write_lib_location_type fname libType targetName prefix libdir)
     is_prop_set(isLibSet ${libType} ${targetName})
@@ -110,7 +110,7 @@ function(write_lib_location fname targetName prefix)
         # I don't know about the 'IMPORTED_ZZZ', need someone with a Mac
         # to provide samples from VTKm, Qt, VTK, anari
     endif()
-endfunction() 
+endfunction()
 
 function(write_target_props fname targetName namespace incBase prefix useSimpleInclude hasNestedIncludes)
 
@@ -118,7 +118,7 @@ function(write_target_props fname targetName namespace incBase prefix useSimpleI
      if(NOT ${${targetName}_hasProps})
          return()
      endif()
-     
+
      file(APPEND ${fname} "set_target_properties(${targetName} PROPERTIES\n")
 
      is_prop_set(incSet INTERFACE_INCLUDE_DIRECTORIES ${targetName})
@@ -140,7 +140,7 @@ function(write_target_props fname targetName namespace incBase prefix useSimpleI
                          string(SUBSTRING ${inc} ${pos} -1 incTrunc)
                          if(NOT incTrun STREQUAL "" )
                              list(APPEND allIncs "\${${prefix}}/include/${incBase}${incTrunc}")
-                
+
                          endif()
                      endif()
                  else()
@@ -165,7 +165,7 @@ function(write_target_props fname targetName namespace incBase prefix useSimpleI
      endif()
      # other properties that may be necessary
 
-     #write_prop_if_set(${fname} INTERFACE_COMPILE_DEFINITIONS ${targetName})
+     write_prop_if_set(${fname} INTERFACE_COMPILE_DEFINITIONS ${targetName})
      #write_prop_if_set(${fname} INTERFACE_COMPILE_FEATURES ${targetName})
      write_prop_if_set(${fname} INTERFACE_COMPILE_OPTIONS ${targetName})
 
@@ -195,6 +195,12 @@ function(write_library_entry fname targetName namespace incBase prefix useSimple
         file(APPEND ${fname} "add_executable(${targetName} IMPORTED)\n")
     endif()
 
+    is_prop_set(propIsSet IMPORTED_CONFIGURATIONS ${targetName})
+    if(propIsSet)
+        get_target_property(conf ${targetName} IMPORTED_CONFIGURATIONS)
+        file(APPEND ${fname} "set_property(TARGET ${targetName} APPEND PROPERTY IMPORTED_CONFIGURATIONS \"${conf}\")\n")
+    endif()
+
     write_target_props(${fname} ${targetName} ${namespace} ${incBase}
                        ${prefix} ${useSimpleInclude} ${hasNestedIncludes})
 endfunction()
@@ -221,7 +227,6 @@ function(write_standard_header fname kit)
         file(APPEND ${fname} "set(${kit}_VERSION_MAJOR ${major})\n")
         file(APPEND ${fname} "set(${kit}_VERSION_MINOR ${minor})\n\n")
     endif()
-    
 endfunction()
 
 function(get_all_targets)

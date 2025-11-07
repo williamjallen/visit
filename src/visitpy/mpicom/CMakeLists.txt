@@ -20,6 +20,9 @@
 #  For PYTHON_ADD_PIP_SETUP change DEST_DIR from lib/site-packages to
 #  simply site-packages. The lib part handled in PYTHON_ADD_PIP_SETUP.
 #
+#  Kathleen Biagas, Thu Nov 6, 2025
+#  Use MPI::MPI_CXX target for linking with mpi.
+#
 #****************************************************************************
 
 set(MPICOM_PY_SOURCES py_src/__init__.py
@@ -45,30 +48,12 @@ if(VISIT_PARALLEL)
 
     if(UNIX)
         set_target_properties(mpicom PROPERTIES COMPILE_FLAGS "-fno-strict-aliasing")
-        if(VISIT_PARALLEL_CXXFLAGS)
-            set(PAR_COMPILE_FLAGS "-fno-strict-aliasing")
-            foreach(X ${VISIT_PARALLEL_CXXFLAGS})
-                set(PAR_COMPILE_FLAGS "${PAR_COMPILE_FLAGS} ${X}")
-            endforeach()
-            set_target_properties(mpicom PROPERTIES
-                                  COMPILE_FLAGS ${PAR_COMPILE_FLAGS})
-        endif()
-        if(VISIT_PARALLEL_LINKER_FLAGS)
-            set(PAR_LINK_FLAGS "")
-            foreach(X ${VISIT_PARALLEL_LINKER_FLAGS})
-                set(PAR_LINK_FLAGS "${PAR_LINK_FLAGS} ${X}")
-            endforeach()
-            set_target_properties(mpicom PROPERTIES
-                              LINK_FLAGS ${PAR_LINK_FLAGS})
-        endif()
-    else()
-        target_include_directories(mpicom PRIVATE ${VISIT_PARALLEL_INCLUDE})
-        target_compile_definitions(mpicom PRIVATE ${VISIT_PARALLEL_DEFINES})
     endif()
 
+    target_compile_definitions(mpicom PRIVATE ${VISIT_PARALLEL_DEFINES})
     target_link_libraries(mpicom PRIVATE
                           ${PYTHON_LIBRARY}
-                          ${VISIT_PARALLEL_LIBS})
+                          MPI::MPI_CXX)
 
 else()
     # we still need to build the module w/ the mpi stub

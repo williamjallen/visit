@@ -635,6 +635,9 @@ endif()
 
 if(VISIT_PARALLEL)
     include(${VISIT_SOURCE_DIR}/CMake/VisItParallel.cmake)
+    install(FILES ${VISIT_SOURCE_DIR}/CMake/VisItParallel.cmake
+        DESTINATION ${VISIT_INSTALLED_VERSION}/cmake)
+
     message(STATUS "PARALLEL version of VisIt")
 else()
     message(STATUS "Serial version of VisIt")
